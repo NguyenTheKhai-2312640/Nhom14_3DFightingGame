@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     public CharacterController controller;
+    private CharacterAnimations playerAnimations;
  
     public float speed = 12f;
     public float gravity = -9.81f * 2;
@@ -19,6 +20,12 @@ public class PlayerMovement : MonoBehaviour
     Vector3 velocity;
  
     bool isGrounded;
+
+    void Awake ()
+    {
+        controller = GetComponent<CharacterController>();
+        playerAnimations = GetComponent<CharacterAnimations>();
+    }
  
     // Update is called once per frame
     void Update()
@@ -38,6 +45,9 @@ public class PlayerMovement : MonoBehaviour
         Vector3 move = transform.right * x + transform.forward * z;
  
         controller.Move(move * speed * Time.deltaTime);
+
+        // Kiểm tra animation Walk
+        AnimateWalk();
  
         // check if the player is on the ground so he can jump
         if (Input.GetButtonDown("Jump") && isGrounded)
@@ -49,5 +59,16 @@ public class PlayerMovement : MonoBehaviour
         velocity.y += gravity * Time.deltaTime;
  
         controller.Move(velocity * Time.deltaTime);
+    }
+
+    void AnimateWalk() {
+        if (controller.velocity.sqrMagnitude != 0f) 
+        {
+            playerAnimations.Walk(true);
+        } 
+        else 
+        {
+            playerAnimations.Walk(false);
+        }
     }
 }
