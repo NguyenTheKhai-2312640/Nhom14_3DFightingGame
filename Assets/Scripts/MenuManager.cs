@@ -5,6 +5,8 @@ using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
+    public static MenuManager Instance;
+
     [SerializeField] private GameObject aboutPanel;
     [SerializeField] private GameObject settingPanel;
 
