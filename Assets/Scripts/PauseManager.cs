@@ -9,6 +9,7 @@ public class PauseManager : MonoBehaviour
 
     [Header("Pause Settings")]
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject settingPanel;
 
     public bool IsPaused { get; private set; }
 
@@ -42,6 +43,9 @@ public class PauseManager : MonoBehaviour
         IsPaused = true;
         Time.timeScale = 0f;
 
+        // Dừng toàn bộ âm thanh
+        AudioListener.pause = true;
+
         if (pausePanel != null)
         {
             Cursor.lockState = CursorLockMode.None;
@@ -53,6 +57,9 @@ public class PauseManager : MonoBehaviour
     {
         IsPaused = false;
         Time.timeScale = 1f;
+
+        // Phát lại âm thanh
+        AudioListener.pause = false;
 
         if (pausePanel != null)
         {
@@ -78,13 +85,30 @@ public class PauseManager : MonoBehaviour
         Time.timeScale = 1f;
         IsPaused = false;
 
+        // Phát lại âm thanh
+        AudioListener.pause = false;
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         Cursor.lockState = CursorLockMode.Locked;
+    }
+
+    public void Settings()
+    {
+        settingPanel.SetActive(true);
+        pausePanel.SetActive(false);
+    }
+
+    public void Back()
+    {
+        settingPanel.SetActive(false);
+        pausePanel.SetActive(true);
     }
 
     public void QuitGame()
     {
         Time.timeScale = 1f;
+        // Phát lại âm thanh
+        AudioListener.pause = false;
         SceneManager.LoadScene("MainMenuScene");
         Cursor.lockState = CursorLockMode.None;
     }

@@ -7,6 +7,7 @@ using UnityEngine.AI;
 public class HealthScript : MonoBehaviour
 {
     public float health = 100f;
+    private float maxHealth = 100f;
 
     private float xDeath = -90f;
     private float deathSmooth = 0.9f;
@@ -14,7 +15,18 @@ public class HealthScript : MonoBehaviour
     private bool playerDied;
 
     public bool isPlayer;
-    public Image healthUI;
+    [SerializeField]
+    private Image healthUI;
+    [HideInInspector]
+    public bool shieldActivated;
+
+    private CharacterSoundFX soundFX;
+
+    void Awake()
+    {
+        soundFX = GetComponentInChildren<CharacterSoundFX>();
+        maxHealth = health;
+    }
 
     void Update()
     {
@@ -26,15 +38,35 @@ public class HealthScript : MonoBehaviour
 
     public void ApplyDamage(float damage)
     {
+        if (shieldActivated)
+        {
+            return;
+        }
+
         health -= damage;
+        health = Mathf.Clamp(health, 0, maxHealth);
 
         if (healthUI != null)
         {
-            healthUI.fillAmount = health / 100f;
+            healthUI.fillAmount = health / maxHealth;
         }
 
         if (health <= 0)
         {
+            soundFX.Die();
+
+            // Đảm bảo chỉ xử lý chết một lần
+            health = 0;
+
+            if (isPlayer)
+            {
+                GameManager.Instance.GameOver();
+            }
+            else
+            {
+                GameManager.Instance.Victory();
+            }
+
             GetComponent<Animator>().enabled = false;
             StartCoroutine(AllowRotate());
             if (isPlayer)
@@ -69,5 +101,11 @@ public class HealthScript : MonoBehaviour
         yield return new WaitForSeconds(rotateTime);
 
         playerDied = false;
+    }
+
+    public void SetMaxHealth(float newHealth)
+    {
+        maxHealth = newHealth;
+        health = maxHealth;
     }
 }

@@ -11,6 +11,11 @@ public class MouseMovement : MonoBehaviour
     public float mouseSensitivity = 100f;
     public float cameraDistance = 4f;
 
+    public float collisionRadius = 0.2f;
+    public float collisionOffset = 0.1f;
+    public float cameraSmoothSpeed = 10f;
+    public LayerMask collisionLayers = ~0;
+
     float xRotation = 0f;
 
     void Start()
@@ -34,5 +39,41 @@ public class MouseMovement : MonoBehaviour
 
         // Xoay toàn bộ nhân vật trái phải
         playerBody.Rotate(Vector3.up * mouseX);
+    }
+
+    void LateUpdate()
+    {
+        Vector3 origin = cameraPivot.position;
+        Vector3 direction = -cameraPivot.forward;
+
+        float targetDistance = cameraDistance;
+
+        // Kiểm tra vật cản giữa nhân vật và camera
+        if (Physics.SphereCast(
+            origin,
+            collisionRadius,
+            direction,
+            out RaycastHit hit,
+            cameraDistance,
+            collisionLayers,
+            QueryTriggerInteraction.Ignore))
+        {
+            targetDistance = Mathf.Max(
+                0.1f,
+                hit.distance - collisionOffset
+            );
+        }
+
+        // Làm camera di chuyển mượt mà
+        Vector3 targetPosition = cameraPivot.position
+                               + direction * targetDistance;
+
+        mainCamera.position = Vector3.Lerp(
+            mainCamera.position,
+            targetPosition,
+            Time.deltaTime * cameraSmoothSpeed
+        );
+
+        mainCamera.rotation = cameraPivot.rotation;
     }
 }

@@ -11,6 +11,8 @@ public enum EnemyState
 
 public class EnemyController : MonoBehaviour
 {
+    [Header("Difficulty")]
+    [HideInInspector] public float attackDamage = 10f;
     private CharacterAnimations enemyAnim;
     private NavMeshAgent navAgent;
     private Transform playerTarget;
@@ -22,11 +24,14 @@ public class EnemyController : MonoBehaviour
     private EnemyState enemyState;
     public GameObject attackPoint;
 
+    private CharacterSoundFX soundFX;
+
     void Awake()
     {
         enemyAnim = GetComponent<CharacterAnimations>();
         navAgent = GetComponent<NavMeshAgent>();
         playerTarget = GameObject.FindGameObjectWithTag("Player").transform;
+        soundFX = GetComponentInChildren<CharacterSoundFX>();
     }
     void Start()
     {
@@ -79,18 +84,22 @@ public class EnemyController : MonoBehaviour
             {
                 case 0:
                     enemyAnim.Attack_0();
+                    soundFX.Attack_0();
                     break;
 
                 case 1:
                     enemyAnim.Attack_1();
+                    soundFX.Attack_1();
                     break;
 
                 case 2:
                     enemyAnim.Attack_2();
+                    soundFX.Attack_2();
                     break;
 
                 case 3:
                     enemyAnim.Attack_3();
+                    soundFX.Attack_3();
                     break;
             }
             attackTimer = 0f;
@@ -112,6 +121,19 @@ public class EnemyController : MonoBehaviour
         if (attackPoint.activeInHierarchy)
         {
             attackPoint.SetActive(false);
+        }
+    }
+
+    public void SetAttackDamage(float damage)
+    {
+        attackDamage = damage;
+
+        AttackDamage[] attackPoints =
+            GetComponentsInChildren<AttackDamage>(true);
+
+        foreach (AttackDamage point in attackPoints)
+        {
+            point.damage = attackDamage;
         }
     }
 }
