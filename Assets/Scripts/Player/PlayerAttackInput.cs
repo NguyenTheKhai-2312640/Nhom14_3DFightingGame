@@ -5,26 +5,30 @@ using UnityEngine;
 public class PlayerAttackInput : MonoBehaviour
 {
     private CharacterAnimations playerAnimation;
+    public GameObject attackPoint;
 
-    void Awake () {
+    void Awake()
+    {
         playerAnimation = GetComponent<CharacterAnimations>();
     }
 
-    void Update () {
+    void Update()
+    {
         // defend when K pressed
-        if (Input.GetKeyDown(KeyCode.K)) 
+        if (Input.GetKeyDown(KeyCode.K))
         {
             playerAnimation.Defend(true);
         }
 
         // release Defence when J Is released
-        if (Input.GetKeyUp(KeyCode.K)) 
+        if (Input.GetKeyUp(KeyCode.K))
         {
             playerAnimation.UnFreezeAnimation();
             playerAnimation.Defend(false);
         }
 
-        if (Input.GetKeyDown(KeyCode.J)) {
+        if (Input.GetKeyDown(KeyCode.J))
+        {
             int randomAttack = Random.Range(0, 4);
 
             switch (randomAttack)
@@ -45,6 +49,18 @@ public class PlayerAttackInput : MonoBehaviour
                     playerAnimation.Attack_3();
                     break;
             }
+        }
+    }
+
+    void Activate_AttackPoint()
+    {
+        attackPoint.SetActive(true);
+    }
+    void Deactivate_AttackPoint()
+    {
+        if (attackPoint.activeInHierarchy)
+        {
+            attackPoint.SetActive(false);
         }
     }
 }

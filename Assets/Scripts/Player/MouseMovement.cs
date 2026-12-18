@@ -18,15 +18,13 @@ public class MouseMovement : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
 
         mainCamera.localPosition = new Vector3(0, 0, -cameraDistance);
+        mainCamera.localRotation = Quaternion.identity;
     }
 
     void Update()
     {
-        float mouseX = Input.GetAxis("Mouse X") 
-                       * mouseSensitivity * Time.deltaTime;
-
-        float mouseY = Input.GetAxis("Mouse Y") 
-                       * mouseSensitivity * Time.deltaTime;
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
 
         // Xoay camera lên xuống
         xRotation -= mouseY;
